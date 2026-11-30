@@ -1,6 +1,7 @@
 #include "assembler.hpp"
 #include "files.hpp"
 #include "instruction.hpp"
+#include "machine.hpp"
 
 #include <iostream>
 #include <string>
@@ -54,12 +55,46 @@ void test_bad_line() {
   expect(threw, "store without offset fails");
 }
 
+void test_copy_and_errors() {
+  std::string text = uvm::read_text("examples/copy_array.asm");
+  std::vector<uint8_t> code =
+      uvm::encode_program(uvm::parse_program(text));
+  uvm::Machine machine;
+  machine.load_code(code);
+  machine.run();
+  const int want[] = {10, 20, 30, 40, 50};
+  bool source_ok = true;
+  bool dest_ok = true;
+  for (int i = 0; i < 5; ++i) {
+    if (machine.word(i) != want[i]) {
+      source_ok = false;
+    }
+    if (machine.word(16 + i) != want[i]) {
+      dest_ok = false;
+    }
+  }
+  expect(source_ok && machine.stack_size() == 0, "copy source");
+  expect(dest_ok, "copy destination");
+
+  bool threw = false;
+  try {
+    uvm::Machine empty;
+    empty.load_code(uvm::encode_program(
+        {uvm::Instruction{uvm::Op::Load, 0}}));
+    empty.run();
+  } catch (const std::exception&) {
+    threw = true;
+  }
+  expect(threw, "empty stack fails");
+}
+
 }  // namespace
 
 int main() {
   test_spec_fields();
   test_spec_bytes();
   test_bad_line();
+  test_copy_and_errors();
   if (g_failed != 0) {
     std::cerr << g_failed << " failed\n";
     return 1;
