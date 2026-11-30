@@ -1,9 +1,8 @@
-# УВМ, вариант 11. Этап 3
+# УВМ, вариант 11. Этап 4
 
 Ассемблер записывает пятибайтовые команды. Интерпретатор исполняет
-загрузку константы, чтение и запись памяти. Память команд и память
-данных разделены: код лежит в двоичном файле, данные — в массиве из
-1024 ячеек. Команда sgn пока не исполняется.
+загрузку константы, чтение, запись и унарную операцию sgn.
+Память команд и память данных разделены.
 
 ## Язык ассемблера
 
@@ -26,8 +25,8 @@ push 10
 store 0
 ```
 
-`sgn 6` после `push 0` берет знак ячейки 0 и пишет его в ячейку 6.
-На этом этапе команда разбирается, но исполнение завершается ошибкой.
+`sgn(x)` равен 1, если x > 0, −1, если x < 0, и 0, если x = 0.
+`sgn 6` после `push 0` пишет знак ячейки 0 в ячейку 6.
 
 ```
 push 835  -> 0x30, 0x34, 0x00, 0x00, 0x00
@@ -44,10 +43,12 @@ run.bat test
 build\uvm_asm.exe examples\spec.asm build\spec.bin --test
 build\uvm_asm.exe examples\copy_array.asm build\copy_array.bin
 build\uvm_vm.exe build\copy_array.bin build\copy_array.csv 0 20
+build\uvm_asm.exe examples\sgn_demo.asm build\sgn_demo.bin
+build\uvm_vm.exe build\sgn_demo.bin build\sgn_demo.csv 0 12
 ```
 
-`run.bat` собирает ассемблер, интерпретатор и тесты через `clang++`.
-`run.bat test` проверяет байты спецификации и копирование массива.
+`run.bat test` дополнительно проверяет sgn для значений 5, 0 и −6.
+Результат в адресах 10..12: 1, 0, −1.
 Интерпретатор пишет CSV с колонками `address` и `value`.
 В `examples\copy_array.asm` адреса 0..4 и 16..20 содержат
 10, 20, 30, 40, 50.
@@ -58,7 +59,8 @@ build\uvm_vm.exe build\copy_array.bin build\copy_array.csv 0 20
 | --- | --- |
 | `src/assembler.cpp` | разбор текста |
 | `src/instruction.cpp` | поля A и B и упаковка 5 байт |
-| `src/machine.cpp` | стек, две памяти, push, load и store |
+| `src/machine.cpp` | стек, две памяти, push, load, store и sgn |
+| `examples/sgn_demo.asm` | знаки чисел 5, 0 и −6 |
 | `src/vm_main.cpp` | запуск двоичного файла и дамп |
 | `examples/copy_array.asm` | копирование пяти ячеек |
 | `tests/test_main.cpp` | байты спецификации и копия массива |

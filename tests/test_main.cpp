@@ -88,6 +88,19 @@ void test_copy_and_errors() {
   expect(threw, "empty stack fails");
 }
 
+void test_sgn() {
+  std::string text = uvm::read_text("examples/sgn_demo.asm");
+  uvm::Machine machine;
+  machine.load_code(uvm::encode_program(uvm::parse_program(text)));
+  machine.run();
+  expect(machine.word(0) == 5 && machine.word(1) == 0 &&
+             machine.word(2) == -6,
+         "sgn source");
+  expect(machine.word(10) == 1 && machine.word(11) == 0 &&
+             machine.word(12) == -1 && machine.stack_size() == 0,
+         "sgn result");
+}
+
 }  // namespace
 
 int main() {
@@ -95,6 +108,7 @@ int main() {
   test_spec_bytes();
   test_bad_line();
   test_copy_and_errors();
+  test_sgn();
   if (g_failed != 0) {
     std::cerr << g_failed << " failed\n";
     return 1;

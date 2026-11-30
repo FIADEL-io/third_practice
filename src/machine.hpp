@@ -22,6 +22,7 @@ class Machine {
   void exec(const Instruction& ins);
   void exec_load();
   void exec_store(int32_t offset);
+  void exec_sgn(int32_t offset);
 
   std::vector<uint8_t> code_;
   std::vector<int32_t> data_;

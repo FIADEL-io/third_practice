@@ -3,6 +3,19 @@
 #include <stdexcept>
 
 namespace uvm {
+namespace {
+
+int32_t sign_of(int32_t value) {
+  if (value > 0) {
+    return 1;
+  }
+  if (value < 0) {
+    return -1;
+  }
+  return 0;
+}
+
+}  // namespace
 
 void Machine::load_code(const std::vector<uint8_t>& code) {
   code_ = code;
@@ -71,7 +84,7 @@ void Machine::exec(const Instruction& ins) {
     exec_store(ins.extra);
     return;
   }
-  throw std::runtime_error("команда sgn не реализована");
+  exec_sgn(ins.extra);
 }
 
 void Machine::exec_load() {
@@ -86,6 +99,15 @@ void Machine::exec_store(int32_t offset) {
   int64_t addr = static_cast<int64_t>(base) + offset;
   check_addr(addr);
   data_[static_cast<size_t>(addr)] = value;
+}
+
+void Machine::exec_sgn(int32_t offset) {
+  int32_t base = pop();
+  check_addr(base);
+  int32_t source = data_[static_cast<size_t>(base)];
+  int64_t dest = static_cast<int64_t>(base) + offset;
+  check_addr(dest);
+  data_[static_cast<size_t>(dest)] = sign_of(source);
 }
 
 }  // namespace uvm
