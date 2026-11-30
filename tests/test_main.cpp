@@ -29,6 +29,21 @@ void test_spec_fields() {
   expect(uvm::format_fields(program[3]) == "A=5, B=134", "sgn fields");
 }
 
+void test_spec_bytes() {
+  std::string text = uvm::read_text("examples/spec.asm");
+  std::vector<uint8_t> code =
+      uvm::encode_program(uvm::parse_program(text));
+  const uint8_t want[] = {
+      0x30, 0x34, 0x00, 0x00, 0x00, 0x0A, 0x00, 0x00, 0x00, 0x00,
+      0x4F, 0x10, 0x00, 0x00, 0x00, 0x65, 0x08, 0x00, 0x00, 0x00};
+  expect(code.size() == sizeof(want), "spec binary size");
+  expect(code == std::vector<uint8_t>(want, want + sizeof(want)),
+         "spec binary");
+  expect(uvm::format_bytes(uvm::encode(uvm::Instruction{uvm::Op::Push, 835})) ==
+             "0x30, 0x34, 0x00, 0x00, 0x00",
+         "push byte text");
+}
+
 void test_bad_line() {
   bool threw = false;
   try {
@@ -43,6 +58,7 @@ void test_bad_line() {
 
 int main() {
   test_spec_fields();
+  test_spec_bytes();
   test_bad_line();
   if (g_failed != 0) {
     std::cerr << g_failed << " failed\n";

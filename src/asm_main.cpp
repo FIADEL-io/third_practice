@@ -1,23 +1,23 @@
 #include "assembler.hpp"
 #include "console.hpp"
 #include "files.hpp"
+#include "instruction.hpp"
 
 #include <iostream>
-#include <sstream>
 #include <string>
 
 namespace {
 
 void print_usage() {
-  std::cerr << "использование: uvm_asm <вход.asm> <выход.txt> [--test]\n";
+  std::cerr << "использование: uvm_asm <вход.asm> <выход.bin> [--test]\n";
 }
 
-std::string fields_of(const std::vector<uvm::Instruction>& program) {
-  std::ostringstream out;
+void print_listing(const std::vector<uvm::Instruction>& program) {
   for (const uvm::Instruction& ins : program) {
-    out << uvm::format_fields(ins) << "\n";
+    std::array<uint8_t, uvm::kInstrBytes> bytes = uvm::encode(ins);
+    std::cout << uvm::format_fields(ins) << "\n";
+    std::cout << uvm::format_bytes(bytes) << "\n";
   }
-  return out.str();
 }
 
 }  // namespace
@@ -39,12 +39,12 @@ int main(int argc, char** argv) {
   try {
     std::vector<uvm::Instruction> program =
         uvm::parse_program(uvm::read_text(argv[1]));
-    std::string fields = fields_of(program);
-    uvm::write_text(argv[2], fields);
+    std::vector<uint8_t> binary = uvm::encode_program(program);
+    uvm::write_binary(argv[2], binary);
     if (test_mode) {
-      std::cout << fields;
+      print_listing(program);
     }
-    std::cout << "команд: " << program.size() << "\n";
+    std::cout << "байт: " << binary.size() << "\n";
   } catch (const std::exception& ex) {
     std::cerr << ex.what() << "\n";
     return 1;

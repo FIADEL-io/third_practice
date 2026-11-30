@@ -27,4 +27,20 @@ void write_text(const std::string& path, const std::string& text) {
   }
 }
 
+void write_binary(const std::string& path, const std::vector<uint8_t>& data) {
+  std::ofstream out(path, std::ios::binary);
+  if (!out) {
+    throw std::runtime_error("не удалось записать " + path);
+  }
+  if (data.empty()) {
+    return;
+  }
+  out.write(
+      reinterpret_cast<const char*>(data.data()),
+      static_cast<std::streamsize>(data.size()));
+  if (!out) {
+    throw std::runtime_error("ошибка записи " + path);
+  }
+}
+
 }  // namespace uvm
