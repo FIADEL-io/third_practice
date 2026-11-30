@@ -101,6 +101,49 @@ void test_sgn() {
          "sgn result");
 }
 
+void expect_words(
+    const uvm::Machine& machine,
+    int start,
+    const int* want,
+    int count,
+    const std::string& name) {
+  bool ok = machine.stack_size() == 0;
+  for (int i = 0; i < count; ++i) {
+    if (machine.word(start + i) != want[i]) {
+      ok = false;
+    }
+  }
+  expect(ok, name);
+}
+
+void test_vector(const std::string& path, const int* source) {
+  uvm::Machine machine;
+  machine.load_code(uvm::encode_program(
+      uvm::parse_program(uvm::read_text(path))));
+  machine.run();
+  expect_words(machine, 0, source, 6, path + " source");
+  int signs[6];
+  for (int i = 0; i < 6; ++i) {
+    if (source[i] > 0) {
+      signs[i] = 1;
+    } else if (source[i] < 0) {
+      signs[i] = -1;
+    } else {
+      signs[i] = 0;
+    }
+  }
+  expect_words(machine, 6, signs, 6, path + " signs");
+}
+
+void test_vectors() {
+  const int temperature[] = {4, -2, 0, 7, -9, 1};
+  const int balance[] = {-8, 3, 3, 0, -1, 12};
+  const int sensor[] = {0, 0, 0, 1, -5, 2};
+  test_vector("examples/vector_temperature.asm", temperature);
+  test_vector("examples/vector_balance.asm", balance);
+  test_vector("examples/vector_sensor.asm", sensor);
+}
+
 }  // namespace
 
 int main() {
@@ -109,6 +152,7 @@ int main() {
   test_bad_line();
   test_copy_and_errors();
   test_sgn();
+  test_vectors();
   if (g_failed != 0) {
     std::cerr << g_failed << " failed\n";
     return 1;
